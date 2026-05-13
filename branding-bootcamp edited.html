@@ -1,0 +1,835 @@
+import { useState, useEffect, useCallback } from "react";
+
+const BOOTCAMP_DATA = [
+  {
+    week: 1,
+    title: "Illustrator Foundations + Design Basics",
+    color: "#6366F1",
+    light: "#EEF2FF",
+    days: [
+      {
+        day: 1, title: "Welcome to the Design World", subtitle: "Interface Setup + Vector Basics", schedule: "8:00–9:00 Theory · 9:00–11:30 Illustrator · 11:30–12:00 Analysis · 13:00–17:00 Practice · 17:00–18:00 Reflection",
+        tasks: [
+          { id: "1-1", cat: "Setup", text: "Download & install Adobe Illustrator (latest version)" },
+          { id: "1-2", cat: "Setup", text: "Configure workspace: Edit > Color Settings > North America Prepress 2" },
+          { id: "1-3", cat: "Theory", text: "Watch 'Vector vs Raster explained' on YouTube — understand the fundamental difference" },
+          { id: "1-4", cat: "Illustrator", text: "Explore every panel: Toolbar, Artboard, Control Bar, Properties panel" },
+          { id: "1-5", cat: "Illustrator", text: "Create first artboard: 800×800px — name it 'Day 1 Practice'" },
+          { id: "1-6", cat: "Illustrator", text: "Master zoom shortcuts: Cmd/Ctrl +/−, Spacebar to pan, Cmd+0 to fit artboard" },
+          { id: "1-7", cat: "Illustrator", text: "Draw 10 basic shapes using Rectangle (M), Ellipse (L), Polygon & Star tools" },
+          { id: "1-8", cat: "Branding", text: "Open Behance — study 10 professional logo designs without judgment, just absorb" },
+          { id: "1-9", cat: "Analysis", text: "Analyze Nike, Apple, Airbnb logos — write down 3 reasons each feels instantly recognizable" },
+          { id: "1-10", cat: "Homework", text: "Write 3 observations about great logos in your design journal" },
+          { id: "1-11", cat: "Shortcuts", text: "Memorize: V (Select), A (Direct Select), Cmd+Z (Undo), Cmd+S (Save), Cmd+D (Duplicate)" },
+        ]
+      },
+      {
+        day: 2, title: "Navigation Mastery + Shape Fundamentals", subtitle: "Selection Tools + Layers + Artboards + Alignment", schedule: "8:00–9:00 Theory · 9:00–12:00 Illustrator Drills · 13:00–16:00 Recreation · 16:00–18:00 Analysis",
+        tasks: [
+          { id: "2-1", cat: "Illustrator", text: "Master Selection Tool (V) vs Direct Selection Tool (A) — understand exactly when to use each" },
+          { id: "2-2", cat: "Illustrator", text: "Create 3 artboards in one document: 1080×1080, 1920×1080, 400×400 — practice navigating between them" },
+          { id: "2-3", cat: "Illustrator", text: "Layers panel mastery: create, rename, lock, hide, and reorder 5 layers" },
+          { id: "2-4", cat: "Illustrator", text: "Draw 20 geometric shapes and use the Align panel to align them perfectly" },
+          { id: "2-5", cat: "Illustrator", text: "Use Transform panel to set exact dimensions — set width/height numerically for precision" },
+          { id: "2-6", cat: "Theory", text: "Study CRAP design principles: Contrast, Repetition, Alignment, Proximity — find real examples" },
+          { id: "2-7", cat: "Exercise", text: "Recreation drill: Recreate Google's logo color blocks using only basic shapes" },
+          { id: "2-8", cat: "Analysis", text: "Find 5 geometric logos on Dribbble — sketch the shapes you think were used" },
+          { id: "2-9", cat: "Branding", text: "Watch: 'Draplin Design Co: Logo Process' on YouTube — absorb the mindset" },
+          { id: "2-10", cat: "Homework", text: "Sketch 10 simple geometric logo ideas by hand — no Illustrator, just pencil" },
+          { id: "2-11", cat: "Shortcuts", text: "Memorize: Shift+drag (constrain), Alt+drag (duplicate), Cmd+G (group), Cmd+Shift+G (ungroup)" },
+        ]
+      },
+      {
+        day: 3, title: "The Pen Tool — Your Most Powerful Weapon", subtitle: "Anchor Points + Bezier Curves + Path Mastery", schedule: "8:00–9:00 Theory · 9:00–13:00 Pen Tool Drills · 14:00–17:00 Tracing · 17:00–18:00 Study",
+        tasks: [
+          { id: "3-1", cat: "Theory", text: "Watch 'Pen Tool for beginners' — understand anchor points, handles, and Bézier curves" },
+          { id: "3-2", cat: "Illustrator", text: "Pen Tool warm-up: draw straight lines connecting 10 dots placed randomly" },
+          { id: "3-3", cat: "Illustrator", text: "Practice S-curves, C-curves, and wavy lines — at least 20 curves" },
+          { id: "3-4", cat: "Illustrator", text: "Trace a simple leaf shape using only the Pen Tool — no shortcut shapes" },
+          { id: "3-5", cat: "Illustrator", text: "Use Add Anchor Point (+) and Delete Anchor Point (−) tools to edit paths" },
+          { id: "3-6", cat: "Illustrator", text: "Practice Convert Anchor Point tool: switch between smooth and corner points" },
+          { id: "3-7", cat: "Exercise", text: "Pen Tool challenge: trace the Adidas 3-stripes logo from a reference image" },
+          { id: "3-8", cat: "Exercise", text: "Pen Tool challenge: trace a simple bird silhouette using ONLY Pen Tool" },
+          { id: "3-9", cat: "Analysis", text: "Study 5 logos with smooth custom curves — note how fluid curves signal premium quality" },
+          { id: "3-10", cat: "Branding", text: "Research: What makes a logo 'timeless'? Read 2 articles on logo longevity" },
+          { id: "3-11", cat: "Homework", text: "Practice Bézier.game at bezier.method.ac for 30 minutes — beat your high score" },
+          { id: "3-12", cat: "Shortcuts", text: "Memorize: P (Pen), Shift+click (corner point), Alt+click (convert handle)" },
+        ]
+      },
+      {
+        day: 4, title: "Pathfinder + Shape Builder — Combine & Destroy", subtitle: "Boolean Operations + Complex Shape Creation + Icon Design", schedule: "8:00–9:00 Theory · 9:00–13:00 Pathfinder Drills · 14:00–17:00 Icon Project · 17:00–18:00 Analysis",
+        tasks: [
+          { id: "4-1", cat: "Theory", text: "Learn all 10 Pathfinder operations: Unite, Minus Front, Intersect, Exclude, Divide, Trim, Merge, Crop, Outline, Hard Mix" },
+          { id: "4-2", cat: "Illustrator", text: "Practice artboard: apply all 10 Pathfinder operations on overlapping circles — document results" },
+          { id: "4-3", cat: "Illustrator", text: "Master Shape Builder Tool (Shift+M) — merge and subtract shapes interactively" },
+          { id: "4-4", cat: "Exercise", text: "Recreation drill: Recreate the Twitter bird logo using ONLY circles + Pathfinder (no Pen Tool)" },
+          { id: "4-5", cat: "Illustrator", text: "Create a speech bubble icon: Rectangle + Ellipse + Pathfinder Unite" },
+          { id: "4-6", cat: "Illustrator", text: "Create a house icon using shapes + Pathfinder only — test at multiple sizes" },
+          { id: "4-7", cat: "Illustrator", text: "Create a crescent moon: two overlapping circles + Minus Front — perfect it" },
+          { id: "4-8", cat: "Exercise", text: "Icon set challenge: create 5 flat icons (home, heart, star, mail, phone) in 60 minutes" },
+          { id: "4-9", cat: "Analysis", text: "Deconstruct: How would you build the FedEx logo using basic shapes only? Write the steps" },
+          { id: "4-10", cat: "Branding", text: "Study 'negative space logos' on Pinterest — list 10 examples, note the hidden meaning in each" },
+          { id: "4-11", cat: "Homework", text: "Create 3 original icons for a fictional app using ONLY shapes + Pathfinder" },
+          { id: "4-12", cat: "Shortcuts", text: "Memorize: Shift+M (Shape Builder), Cmd+Shift+F9 (Pathfinder panel toggle)" },
+        ]
+      },
+      {
+        day: 5, title: "Typography Foundations — The Designer's Voice", subtitle: "Type Tool + Font Anatomy + Text Styling + Type Psychology", schedule: "8:00–9:00 Theory · 9:00–12:00 Type Exercises · 13:00–16:00 Design · 16:00–18:00 Analysis",
+        tasks: [
+          { id: "5-1", cat: "Theory", text: "Study font anatomy: Serif, Sans-serif, Script, Display, Monospace — find 3 examples of each" },
+          { id: "5-2", cat: "Theory", text: "Learn type terms: baseline, x-height, ascender, descender, kerning, leading, tracking — with diagrams" },
+          { id: "5-3", cat: "Illustrator", text: "Type Tool (T) practice: set a headline in Garamond, body text in Helvetica Neue — compare feel" },
+          { id: "5-4", cat: "Illustrator", text: "Character panel: adjust kerning, tracking, and leading for 3 different text blocks" },
+          { id: "5-5", cat: "Illustrator", text: "Create Outlined text (Type > Create Outlines) and manipulate individual letterforms" },
+          { id: "5-6", cat: "Exercise", text: "Typography study: Set the word 'BRAND' in 10 different fonts — write one word describing each font's personality" },
+          { id: "5-7", cat: "Exercise", text: "Type pairing drill: find 3 beautiful font pairings on fonts.google.com — document your rationale" },
+          { id: "5-8", cat: "Analysis", text: "Study 5 wordmark logos (Coca-Cola, FedEx, Google, Spotify, Disney) — analyze font choices" },
+          { id: "5-9", cat: "Branding", text: "Research: Why did Airbnb and Instagram create custom typefaces? What did it cost them and why was it worth it?" },
+          { id: "5-10", cat: "Homework", text: "Design a typographic poster using ONE word, TWO font styles, and your brand color from Day 6" },
+          { id: "5-11", cat: "Shortcuts", text: "Memorize: T (Type), Shift+T (Area Type), Cmd+Shift+O (Outlines), Alt+Left/Right (kerning)" },
+        ]
+      },
+      {
+        day: 6, title: "Color Theory + Illustrator Color Systems", subtitle: "Swatches + Color Harmonies + Color Psychology + Palettes", schedule: "8:00–9:00 Theory · 9:00–12:00 Color Exercises · 13:00–16:00 Palette Building · 16:00–18:00 Analysis",
+        tasks: [
+          { id: "6-1", cat: "Theory", text: "Study color theory: primary, secondary, tertiary, warm, cool, neutral — with real brand examples" },
+          { id: "6-2", cat: "Theory", text: "Learn color harmonies: complementary, analogous, triadic, split-complementary — create each in Illustrator" },
+          { id: "6-3", cat: "Theory", text: "Study color psychology in branding: blue=trust, red=energy, green=growth, black=luxury, etc." },
+          { id: "6-4", cat: "Illustrator", text: "Swatches panel: create a custom swatch library with 12 brand colors — name every swatch properly" },
+          { id: "6-5", cat: "Illustrator", text: "Color Guide panel: generate 5 color harmonies from one base color, document each" },
+          { id: "6-6", cat: "Illustrator", text: "CMYK vs RGB: set up one artboard in CMYK (print), one in RGB (screen) — see the color difference" },
+          { id: "6-7", cat: "Illustrator", text: "Eyedropper Tool (I): sample colors from a reference brand image and build a palette from it" },
+          { id: "6-8", cat: "Exercise", text: "Create 3 color palettes (5 colors each) for: luxury brand, tech startup, children's toy brand" },
+          { id: "6-9", cat: "Analysis", text: "Analyze color systems of Spotify, Mailchimp, and Stripe — what does each palette communicate?" },
+          { id: "6-10", cat: "Branding", text: "Research: How did Pantone become the global color standard? Read one article on its history" },
+          { id: "6-11", cat: "Homework", text: "Build a mood board on Pinterest with 20 images organized by a single color theme" },
+          { id: "6-12", cat: "Shortcuts", text: "Memorize: I (Eyedropper), Shift+X (swap fill/stroke), X (toggle fill/stroke active), / (none)" },
+        ]
+      },
+      {
+        day: 7, title: "Week 1 Project — Your First Brand Mark", subtitle: "Design Review + First Logo + Export + Portfolio Setup", schedule: "8:00–9:00 Review · 9:00–10:00 Sketching · 10:00–15:00 Illustrator Build · 15:00–17:00 Export · 17:00–18:00 Reflection",
+        tasks: [
+          { id: "7-1", cat: "Review", text: "Do a 20-minute skills refresher: draw shapes, use Pen Tool, apply Pathfinder, set type, use color" },
+          { id: "7-2", cat: "Project", text: "Invent a fictional brand: name, what it does, who it's for — write one paragraph" },
+          { id: "7-3", cat: "Project", text: "Set a 20-minute timer: sketch 10 logo concepts by hand — quantity over quality" },
+          { id: "7-4", cat: "Illustrator", text: "Take your best sketch into Illustrator — build it with shapes, Pen Tool, and Pathfinder" },
+          { id: "7-5", cat: "Illustrator", text: "Set up professional file organization: layers named Logo, Typography, Colors, Artboards" },
+          { id: "7-6", cat: "Illustrator", text: "Create 3 versions on separate artboards: full color, solid black, solid white" },
+          { id: "7-7", cat: "Export", text: "Export correctly: PNG (transparent, 300 DPI), SVG, and PDF for all 3 versions" },
+          { id: "7-8", cat: "Analysis", text: "Honest self-critique: What works? What doesn't? What would a professional say about this?" },
+          { id: "7-9", cat: "Portfolio", text: "Save screenshots to a 'Portfolio Week 1' folder — you'll use this as before/after evidence" },
+          { id: "7-10", cat: "Reflection", text: "Week 1 reflection: 3 things learned, 3 things to improve, 1 breakthrough moment" },
+          { id: "7-11", cat: "Homework", text: "Study 20 professional logos on Behance — for each, write what you'd do differently" },
+        ]
+      },
+    ]
+  },
+  {
+    week: 2,
+    title: "Logo Design + Brand Strategy",
+    color: "#0EA5E9",
+    light: "#F0F9FF",
+    days: [
+      {
+        day: 8, title: "Brand Strategy — Thinking Before Drawing", subtitle: "Positioning + Target Audience + Brand Personality Framework", schedule: "8:00–10:00 Theory · 10:00–13:00 Strategy Work · 14:00–17:00 Analysis · 17:00–18:00 Writing",
+        tasks: [
+          { id: "8-1", cat: "Theory", text: "Study: What is branding? (Beyond logos) — read the intro to 'Designing Brand Identity' by Alina Wheeler" },
+          { id: "8-2", cat: "Theory", text: "Learn the Brand Strategy Framework: Vision, Mission, Values, Personality, Voice, Audience" },
+          { id: "8-3", cat: "Branding", text: "Study 12 brand archetypes (Hero, Sage, Jester, Creator, Caregiver, etc.) — find 2 brand examples per archetype" },
+          { id: "8-4", cat: "Branding", text: "Fill out a Brand Strategy Canvas for a fictional coffee brand you'll design this week" },
+          { id: "8-5", cat: "Branding", text: "Define target audience: demographics, psychographics, pain points, aspirations, media habits" },
+          { id: "8-6", cat: "Branding", text: "Write a brand positioning statement: 'For [audience] who [need], [Brand] is [category] that [benefit]'" },
+          { id: "8-7", cat: "Analysis", text: "Analyze Apple's brand strategy — why is it consistent across every product, ad, store, and keynote?" },
+          { id: "8-8", cat: "Analysis", text: "Compare Starbucks vs Blue Bottle Coffee strategy — how do they differ visually and verbally?" },
+          { id: "8-9", cat: "Illustrator", text: "Create a 'Brand Keywords' mood board in Illustrator: type 20 adjectives, arrange artistically" },
+          { id: "8-10", cat: "Homework", text: "Complete a full brand strategy brief for your Week 2 coffee brand project" },
+          { id: "8-11", cat: "Homework", text: "Read 'The Brand Gap' by Marty Neumeier — first 3 chapters (find free PDF online)" },
+        ]
+      },
+      {
+        day: 9, title: "Moodboards + Creative Direction", subtitle: "Visual Research + Aesthetic Language + Reference Curation", schedule: "8:00–9:00 Theory · 9:00–12:00 Research & Collect · 13:00–16:00 Build Moodboard · 16:00–18:00 Direction Writing",
+        tasks: [
+          { id: "9-1", cat: "Theory", text: "Learn why moodboards are the most important step before ANY design decision — the brief is a compass" },
+          { id: "9-2", cat: "Branding", text: "Collect 50 images on Pinterest for your coffee brand: textures, typography references, colors, photography" },
+          { id: "9-3", cat: "Branding", text: "Curate down to the 16 strongest images — edit ruthlessly, every image must earn its place" },
+          { id: "9-4", cat: "Illustrator", text: "Build the moodboard in Illustrator: File > Place images, arrange in a 4×4 grid on a large artboard" },
+          { id: "9-5", cat: "Illustrator", text: "Extract a 5-color palette directly from your moodboard using Eyedropper Tool" },
+          { id: "9-6", cat: "Branding", text: "Write 3 possible visual directions (e.g., 'Minimalist Japanese', 'Raw Industrial', 'Warm Artisan')" },
+          { id: "9-7", cat: "Analysis", text: "Study Pentagram's case study presentations at pentagram.com — how do they show creative direction?" },
+          { id: "9-8", cat: "Analysis", text: "Find 3 Behance case studies showing the moodboard → final logo process" },
+          { id: "9-9", cat: "Exercise", text: "Create two OPPOSITE moodboards for the same brand — observe how drastically visuals shift personality" },
+          { id: "9-10", cat: "Homework", text: "Finalize your chosen creative direction with a written rationale (150 words minimum)" },
+        ]
+      },
+      {
+        day: 10, title: "Logo Psychology + 50 Sketch Challenge", subtitle: "Ideation Sprint + Sketching + Concept Development", schedule: "8:00–9:00 Theory · 9:00–10:30 Sketch Sprint · 10:30–12:00 Review Sketches · 13:00–17:00 Digitize · 17:00–18:00 Analysis",
+        tasks: [
+          { id: "10-1", cat: "Theory", text: "Study 7 types of logos: Wordmark, Lettermark, Brandmark, Combination, Emblem, Mascot, Abstract — with examples" },
+          { id: "10-2", cat: "Theory", text: "Learn logo psychology: shapes communicate meaning (circle=community, triangle=power, square=stability)" },
+          { id: "10-3", cat: "Branding", text: "TIMER: 60 minutes — sketch 50 logo ideas for your coffee brand. No judgment. Quantity only." },
+          { id: "10-4", cat: "Branding", text: "Review your 50 sketches — circle the top 5 strongest concepts. What makes them stronger?" },
+          { id: "10-5", cat: "Branding", text: "Refine top 5 sketches: redraw each with more precision, add detail, explore one variation each" },
+          { id: "10-6", cat: "Illustrator", text: "Digitize 2 of your refined sketches in Illustrator — use shapes + Pen Tool + Pathfinder" },
+          { id: "10-7", cat: "Analysis", text: "Watch Aaron Draplin's logo sketching process — study his speed and creative mindset" },
+          { id: "10-8", cat: "Analysis", text: "Analyze 3 famous logo redesigns (Instagram, Twitter, Pepsi) — what changed and why?" },
+          { id: "10-9", cat: "Exercise", text: "Write a 2-sentence design rationale for each of your top 2 digitized concepts" },
+          { id: "10-10", cat: "Homework", text: "Refine your best sketch tonight — add details, explore at least 3 variations" },
+        ]
+      },
+      {
+        day: 11, title: "Logo Construction Grids + Geometric Precision", subtitle: "Golden Ratio + Logo Grids + Construction Methods + Optical Balance", schedule: "8:00–9:00 Theory · 9:00–13:00 Grid Construction · 14:00–17:00 Logo Build · 17:00–18:00 Study",
+        tasks: [
+          { id: "11-1", cat: "Theory", text: "Learn logo grids: why Google, Apple, and Twitter use geometric construction grids for their logos" },
+          { id: "11-2", cat: "Theory", text: "Study the Golden Ratio (1.618) and Fibonacci sequence — find 5 logos that use it" },
+          { id: "11-3", cat: "Illustrator", text: "Set up a logo grid: View > Show Grid (Cmd+'), set 10px grid, enable Snap to Grid" },
+          { id: "11-4", cat: "Illustrator", text: "Recreate the Google logo grid as a study exercise — use circle-based construction" },
+          { id: "11-5", cat: "Illustrator", text: "Build your coffee brand logo using a geometric grid system — no freehand yet" },
+          { id: "11-6", cat: "Illustrator", text: "Verify optical balance: does your logo feel visually centered even if not mathematically centered?" },
+          { id: "11-7", cat: "Exercise", text: "Symmetry exercise: create a perfectly symmetric logomark from one half using Reflect Tool (O)" },
+          { id: "11-8", cat: "Analysis", text: "Study Twitter, Instagram, Spotify logos — identify the geometric basis of each shape" },
+          { id: "11-9", cat: "Branding", text: "Research: What is the 'exclusion zone' around a logo and why does it matter?" },
+          { id: "11-10", cat: "Homework", text: "Refine logo with grid system — achieve mathematical precision in every curve and spacing" },
+          { id: "11-11", cat: "Shortcuts", text: "Memorize: O (Reflect), R (Rotate), S (Scale), E (Free Transform), Cmd+' (toggle grid)" },
+        ]
+      },
+      {
+        day: 12, title: "Wordmark Design + Custom Typography", subtitle: "Letterform Manipulation + Custom Lettering + Type as Logo", schedule: "8:00–9:00 Study · 9:00–13:00 Wordmark Work · 14:00–17:00 Lettermark Design · 17:00–18:00 Legibility Tests",
+        tasks: [
+          { id: "12-1", cat: "Theory", text: "Study great wordmarks: Coca-Cola, Disney, Visa, NASA, Saul Bass work — what makes each iconic?" },
+          { id: "12-2", cat: "Illustrator", text: "Choose typeface, set brand name, Create Outlines (Cmd+Shift+O) — the letters are now shapes" },
+          { id: "12-3", cat: "Illustrator", text: "Ungroup letterforms — adjust individual letters: spacing, angles, stroke weights, connections" },
+          { id: "12-4", cat: "Illustrator", text: "Customize 2 letters: extend a stroke, round a corner, or create a ligature between two letters" },
+          { id: "12-5", cat: "Illustrator", text: "Practice: modify a capital 'B' into a unique lettermark using anchor point manipulation" },
+          { id: "12-6", cat: "Illustrator", text: "Legibility test: place wordmark at 20px — is it still readable? Adjust if not." },
+          { id: "12-7", cat: "Exercise", text: "Lettermark study: design 3 lettermark concepts using your own initials" },
+          { id: "12-8", cat: "Analysis", text: "Reverse-engineer: How would you recreate FedEx's hidden arrow? Map every step." },
+          { id: "12-9", cat: "Analysis", text: "Study 5 recent wordmark redesigns on Brand New (underconsideration.com/brandnew)" },
+          { id: "12-10", cat: "Homework", text: "Finalize your coffee brand wordmark with 2 alternate typographic variations" },
+        ]
+      },
+      {
+        day: 13, title: "Color Systems + Logo Versions", subtitle: "Logo Color Strategy + 5 Mandatory Versions + Brand Color Science", schedule: "8:00–9:00 Theory · 9:00–12:00 Logo Versions · 13:00–16:00 Color System Build · 16:00–18:00 Testing",
+        tasks: [
+          { id: "13-1", cat: "Theory", text: "Learn: every professional logo needs 5 mandatory versions — full color, reversed, mono black, mono white, grayscale" },
+          { id: "13-2", cat: "Illustrator", text: "Create all 5 logo versions on separate artboards — name each artboard correctly" },
+          { id: "13-3", cat: "Branding", text: "Finalize brand color palette: 1 primary, 2 secondary, 2 accent, 1 dark neutral, 1 light neutral" },
+          { id: "13-4", cat: "Illustrator", text: "Create a Color System artboard: show all colors with HEX, RGB, CMYK, and Pantone codes" },
+          { id: "13-5", cat: "Branding", text: "Test colors for accessibility: minimum 4.5:1 contrast ratio — use WebAIM Contrast Checker" },
+          { id: "13-6", cat: "Illustrator", text: "Simulate color blindness: use Coblis or a browser extension to test logo readability" },
+          { id: "13-7", cat: "Analysis", text: "Study: Why did Instagram change from brown to gradient? What strategic shift happened?" },
+          { id: "13-8", cat: "Analysis", text: "Study Mailchimp's Freddie Yellow — how do they deploy it consistently across every touchpoint?" },
+          { id: "13-9", cat: "Exercise", text: "Apply your logo to 5 different background colors — assess whether it holds up everywhere" },
+          { id: "13-10", cat: "Homework", text: "Write a 100-word color rationale explaining why you chose these specific colors for this brand" },
+        ]
+      },
+      {
+        day: 14, title: "Week 2 Project — Coffee Brand Identity Mark", subtitle: "Logo Finalization + Mockups + Brand Presentation", schedule: "8:00–10:00 Finalize Logo · 10:00–12:00 Export · 13:00–15:00 Mockups · 15:00–17:00 Presentation · 17:00–18:00 Reflection",
+        tasks: [
+          { id: "14-1", cat: "Project", text: "Finalize complete coffee brand logo — all 5 versions, pixel-perfect, every curve examined" },
+          { id: "14-2", cat: "Illustrator", text: "Clean up file: delete unused swatches, expand artboards neatly, rename ALL layers" },
+          { id: "14-3", cat: "Export", text: "Export all 5 logo versions: PNG (transparent, 300DPI), SVG (web), PDF (print-ready)" },
+          { id: "14-4", cat: "Presentation", text: "Create a 3-slide brand presentation: Strategy → Moodboard → Final Logo + Rationale" },
+          { id: "14-5", cat: "Presentation", text: "Place logo on a mockup: coffee cup, paper bag — use a free PSD from Freepik or Smartmockups" },
+          { id: "14-6", cat: "Analysis", text: "Self-critique your logo against 3 professional logos — name the 3 specific gaps to close" },
+          { id: "14-7", cat: "Portfolio", text: "Compile portfolio: photos of sketches + moodboard + logo on mockup — for your first case study" },
+          { id: "14-8", cat: "Reflection", text: "Week 2 reflection: What's the most important lesson learned about branding this week?" },
+          { id: "14-9", cat: "Homework", text: "Study 5 complete branding case studies on Behance — note how they document their process" },
+        ]
+      },
+    ]
+  },
+  {
+    week: 3,
+    title: "Full Brand Identity Systems",
+    color: "#10B981",
+    light: "#F0FDF4",
+    days: [
+      {
+        day: 15, title: "Typography Systems — The Brand Voice in Text", subtitle: "Type Hierarchy + Scale + Brand Typography Rules", schedule: "8:00–9:00 Theory · 9:00–12:00 System Building · 13:00–16:00 Layout Exercise · 16:00–18:00 Analysis",
+        tasks: [
+          { id: "15-1", cat: "Theory", text: "Study typography systems: primary typeface, secondary typeface, hierarchy rules — see real brand examples" },
+          { id: "15-2", cat: "Theory", text: "Learn type scale: H1, H2, H3, Body, Caption — define sizes (px/pt) and weights for your brand" },
+          { id: "15-3", cat: "Branding", text: "Select 2 typefaces for your brand: one headline, one body — write a justified rationale for each" },
+          { id: "15-4", cat: "Illustrator", text: "Build a complete Typography System artboard: all styles, sizes, weights, and usage guidelines" },
+          { id: "15-5", cat: "Illustrator", text: "Create a 'Do's and Don'ts' type guide: 3 correct uses, 3 incorrect uses with explanations" },
+          { id: "15-6", cat: "Exercise", text: "Set the same paragraph in 5 different type hierarchies — study which reads best and identify why" },
+          { id: "15-7", cat: "Analysis", text: "Audit Stripe's typography: go to stripe.com and document every font use you see on the homepage" },
+          { id: "15-8", cat: "Analysis", text: "Study IBM Plex typeface — why did IBM invest millions in a custom font? Read the IBM design case study" },
+          { id: "15-9", cat: "Homework", text: "Design a full-page editorial layout using ONLY your brand's typography system" },
+          { id: "15-10", cat: "Shortcuts", text: "Memorize: Cmd+Shift+< / > (decrease/increase font size), Option+Cmd+Q (reset tracking)" },
+        ]
+      },
+      {
+        day: 16, title: "Visual Language — Patterns, Icons + Graphic Elements", subtitle: "Brand Textures + Pattern Systems + Consistent Icon Style", schedule: "8:00–9:00 Theory · 9:00–13:00 Pattern & Icon Work · 14:00–17:00 Visual System · 17:00–18:00 Analysis",
+        tasks: [
+          { id: "16-1", cat: "Theory", text: "Learn what 'brand visual language' means beyond the logo — patterns, textures, icons, shapes, photography style" },
+          { id: "16-2", cat: "Illustrator", text: "Create a seamless repeating pattern: Object > Pattern > Make — make 4 variations" },
+          { id: "16-3", cat: "Illustrator", text: "Design an icon set of 8 icons in consistent style (same stroke weight, corner radius, optical size)" },
+          { id: "16-4", cat: "Illustrator", text: "Create a Graphic Elements library: decorative lines, dots, frames, dividers for brand use" },
+          { id: "16-5", cat: "Illustrator", text: "Create a halftone texture: Effect > Pixelate > Color Halftone — experiment with sizes" },
+          { id: "16-6", cat: "Branding", text: "Define visual language rules: '3 graphic elements we always use, 2 we never use' — write them out" },
+          { id: "16-7", cat: "Analysis", text: "Study Mailchimp's brand system at mailchimp.com/design — analyze illustration style, icons, and patterns" },
+          { id: "16-8", cat: "Analysis", text: "Contrast Notion's minimal visual system vs Duolingo's playful system — what drives the difference?" },
+          { id: "16-9", cat: "Exercise", text: "Apply your pattern to a mock packaging rectangle — does it feel on-brand or off?" },
+          { id: "16-10", cat: "Homework", text: "Build a complete 'Visual Elements' artboard: logo + icons + patterns + graphic elements in one view" },
+        ]
+      },
+      {
+        day: 17, title: "Brand Application — Stationery + Business Cards", subtitle: "Print Design + Physical Touchpoints + Print Production", schedule: "8:00–9:00 Theory · 9:00–13:00 Business Card + Letterhead · 14:00–17:00 Envelope + Export · 17:00–18:00 Mockups",
+        tasks: [
+          { id: "17-1", cat: "Theory", text: "Study standard print dimensions: Business Card (3.5×2in), Letterhead (8.5×11in), Envelope #10 (9.5×4.125in)" },
+          { id: "17-2", cat: "Illustrator", text: "Set up business card artboard: 3.5×2in with 0.125in bleed, correct color mode (CMYK)" },
+          { id: "17-3", cat: "Illustrator", text: "Design front AND back of business card — make the back side do something unexpected" },
+          { id: "17-4", cat: "Illustrator", text: "Design letterhead: logo placement, typography layout, footer with website and contact info" },
+          { id: "17-5", cat: "Illustrator", text: "Create a branded envelope design: logo position, return address, and a color band" },
+          { id: "17-6", cat: "Export", text: "Export all print files as PDF/X-1a with CMYK, embedded fonts, and crop marks" },
+          { id: "17-7", cat: "Branding", text: "Study: Why does physical stationery still matter in a digital world? (Tactile brand premium)" },
+          { id: "17-8", cat: "Analysis", text: "Study 5 luxury brand stationery sets on Behance — note paper, printing technique, and finishing" },
+          { id: "17-9", cat: "Exercise", text: "Place stationery designs on realistic mockups — use Smartmockups.com (free tier)" },
+          { id: "17-10", cat: "Homework", text: "Complete the full stationery suite and export all files to your portfolio folder" },
+        ]
+      },
+      {
+        day: 18, title: "Digital Brand Applications — Social Media + Web", subtitle: "Digital Templates + Social Branding + UI Elements", schedule: "8:00–9:00 Theory · 9:00–13:00 Template Design · 14:00–17:00 UI Kit · 17:00–18:00 Analysis",
+        tasks: [
+          { id: "18-1", cat: "Theory", text: "Learn social media canvas sizes: Instagram Post (1080×1080), Story (1080×1920), LinkedIn Banner (1584×396)" },
+          { id: "18-2", cat: "Illustrator", text: "Create 3 Instagram post templates: one text-heavy, one image-heavy, one product-focused" },
+          { id: "18-3", cat: "Illustrator", text: "Design a branded Instagram Story template with brand colors, fonts, and frame elements" },
+          { id: "18-4", cat: "Illustrator", text: "Create a LinkedIn company banner: proper dimension, brand hierarchy, tagline" },
+          { id: "18-5", cat: "Branding", text: "Write a social visual ruleset: 'We always use X for backgrounds, we never use Y as caption font'" },
+          { id: "18-6", cat: "Illustrator", text: "Design a basic UI kit: primary button, secondary button, input field, navigation bar — all on-brand" },
+          { id: "18-7", cat: "Analysis", text: "Audit Oatly's social media grid — how does brand personality stay consistent across every post?" },
+          { id: "18-8", cat: "Analysis", text: "Audit a brand you dislike on social — identify exactly what's inconsistent and why it feels off" },
+          { id: "18-9", cat: "Exercise", text: "Mock up a 9-grid Instagram preview — do all 9 posts look cohesive together as one visual identity?" },
+          { id: "18-10", cat: "Homework", text: "Build a complete social media template kit (5 templates) for your brand" },
+        ]
+      },
+      {
+        day: 19, title: "Packaging Design Basics — Brand in 3D Space", subtitle: "Dielines + Structure + Packaging as Brand Experience", schedule: "8:00–9:00 Theory · 9:00–13:00 Dieline Work · 14:00–17:00 Artwork Application · 17:00–18:00 Analysis",
+        tasks: [
+          { id: "19-1", cat: "Theory", text: "Learn what a dieline is — why packaging is the most immersive, tangible brand experience" },
+          { id: "19-2", cat: "Illustrator", text: "Download a free box dieline (Creativefabrica or The Dieline) and open in Illustrator" },
+          { id: "19-3", cat: "Illustrator", text: "Understand dieline layers: Cut lines (spot color), Fold lines (dashed), Artwork (separate layer)" },
+          { id: "19-4", cat: "Illustrator", text: "Apply your brand to the dieline: logo placement, brand colors, typography, pattern" },
+          { id: "19-5", cat: "Illustrator", text: "Add 3mm bleed to all edges of your dieline artwork — learn why bleed exists" },
+          { id: "19-6", cat: "Export", text: "Export packaging artwork as PDF/X-1a for professional print production" },
+          { id: "19-7", cat: "Analysis", text: "Study The Dieline (thedieline.com) — find 3 packaging designs that tell a compelling brand story" },
+          { id: "19-8", cat: "Analysis", text: "Reverse-engineer a cereal box: identify front, back, sides — why is information placed where it is?" },
+          { id: "19-9", cat: "Branding", text: "Research: How does packaging design influence buying decisions? (Read one study on packaging psychology)" },
+          { id: "19-10", cat: "Homework", text: "Finalize packaging design and place on a 3D mockup using Smartmockups.com" },
+        ]
+      },
+      {
+        day: 20, title: "Brand Mockups + Presentation Boards", subtitle: "Mockup Mastery + Presentation Layout + Brand Board Design", schedule: "8:00–9:00 Theory · 9:00–13:00 Mockup Work · 14:00–17:00 Brand Board · 17:00–18:00 Study",
+        tasks: [
+          { id: "20-1", cat: "Theory", text: "Learn why mockups are essential — they transform flat designs into believable real-world presentations" },
+          { id: "20-2", cat: "Illustrator", text: "Apply logo to 5 different mockups: coffee cup, phone screen, tote bag, t-shirt, wall sign" },
+          { id: "20-3", cat: "Illustrator", text: "Create a Presentation Board (A3 landscape): logo + mockup + color palette + typography — rule of thirds" },
+          { id: "20-4", cat: "Illustrator", text: "Practice brand board layout: visual hierarchy, generous white space, consistent grid" },
+          { id: "20-5", cat: "Illustrator", text: "Create a 'Brand Overview' one-pager: logo, palette, fonts, patterns, key brand values — on one artboard" },
+          { id: "20-6", cat: "Branding", text: "Study how Pentagram, Wolff Olins, and Collins present branding work publicly — their storytelling approach" },
+          { id: "20-7", cat: "Analysis", text: "Find 3 beautiful brand presentations on Behance — study layout sequence and narrative flow" },
+          { id: "20-8", cat: "Exercise", text: "Recreate the layout structure of one professional brand board using your own brand content" },
+          { id: "20-9", cat: "Homework", text: "Build a complete 6-panel brand presentation board for your Week 3 brand system" },
+        ]
+      },
+      {
+        day: 21, title: "Week 3 Project — Complete Brand Identity System", subtitle: "Full System Assembly + Identity Documentation + Honest Review", schedule: "8:00–10:00 Assemble · 10:00–13:00 Guidelines · 14:00–16:00 Presentation Build · 16:00–18:00 Critique & Reflection",
+        tasks: [
+          { id: "21-1", cat: "Project", text: "Assemble ALL Week 3 assets: logo versions, typography, colors, patterns, icons, stationery, social, packaging" },
+          { id: "21-2", cat: "Illustrator", text: "Master file setup: artboards organized with naming convention BRANDNAME_ASSET_v1" },
+          { id: "21-3", cat: "Project", text: "Create a 2-page 'Mini Brand Guidelines': logo usage rules, color codes, font specs" },
+          { id: "21-4", cat: "Presentation", text: "Build a 5-slide presentation: Strategy → Identity → Applications → Mockups → Guidelines" },
+          { id: "21-5", cat: "Presentation", text: "Export as PDF — review it on a different screen or device. Does it look professional?" },
+          { id: "21-6", cat: "Analysis", text: "Self-critique: score your brand 1–10 on Consistency, Memorability, Professionalism, Strategy alignment" },
+          { id: "21-7", cat: "Portfolio", text: "Curate 8 portfolio images from this week — compress to 2000px wide, 72DPI, for web" },
+          { id: "21-8", cat: "Reflection", text: "Write Week 3 reflection: How has your understanding of 'branding' changed from Day 1?" },
+          { id: "21-9", cat: "Homework", text: "Begin thinking about your FINAL PROJECT — who is the brand, what does it need to communicate?" },
+        ]
+      },
+    ]
+  },
+  {
+    week: 4,
+    title: "Advanced Branding + Portfolio + Client Workflow",
+    color: "#F59E0B",
+    light: "#FFFBEB",
+    days: [
+      {
+        day: 22, title: "Client Workflow + Professional Process", subtitle: "Discovery → Strategy → Design → Delivery", schedule: "8:00–10:00 Theory · 10:00–13:00 Process Work · 14:00–17:00 Brief Writing · 17:00–18:00 Research",
+        tasks: [
+          { id: "22-1", cat: "Theory", text: "Study the full professional workflow: Brief → Discovery → Strategy → Concept → Design → Refine → Deliver" },
+          { id: "22-2", cat: "Business", text: "Write a Client Brief questionnaire: 15 essential questions every designer must ask before starting" },
+          { id: "22-3", cat: "Business", text: "Study how to write a design proposal: scope, timeline, deliverables, pricing, revisions policy" },
+          { id: "22-4", cat: "Business", text: "Learn revision management: how to present 3 concepts and guide a client to a confident decision" },
+          { id: "22-5", cat: "Branding", text: "Write a fictional client brief for your final project brand — write it AS IF you were the client" },
+          { id: "22-6", cat: "Analysis", text: "Watch 'Charging for Branding Projects' by The Futur on YouTube — take notes on pricing strategy" },
+          { id: "22-7", cat: "Analysis", text: "Study agency process: find how Wolff Olins or Landor structures a full branding engagement" },
+          { id: "22-8", cat: "Exercise", text: "Role-play: write 3 examples of bad client feedback and practice how to professionally redirect each" },
+          { id: "22-9", cat: "Business", text: "Research standard pricing: logo-only vs full identity vs brand strategy + identity packages" },
+          { id: "22-10", cat: "Homework", text: "Write your final project brief — fill out every section of the brand strategy canvas" },
+        ]
+      },
+      {
+        day: 23, title: "Final Project — Brand Strategy Sprint", subtitle: "Research + Competitor Mapping + Creative Direction Document", schedule: "8:00–10:00 Research · 10:00–13:00 Strategy Doc · 14:00–17:00 Moodboard · 17:00–18:00 Sketching",
+        tasks: [
+          { id: "23-1", cat: "Project", text: "Define your final brand: name, industry, product/service, location, founding story, mission" },
+          { id: "23-2", cat: "Project", text: "Competitor analysis: map 5 direct competitors — their visual position on a 2×2 grid (Traditional↔Modern / Playful↔Serious)" },
+          { id: "23-3", cat: "Project", text: "Identify white space: what position is NOT occupied by any competitor? That's your opportunity." },
+          { id: "23-4", cat: "Project", text: "Complete brand strategy document: Vision, Mission, Values, Personality traits, Tone of Voice examples" },
+          { id: "23-5", cat: "Branding", text: "Create final project moodboard: 20 curated images, extracted 5-color palette, 3 typography references" },
+          { id: "23-6", cat: "Branding", text: "Write a Creative Direction Document: chosen aesthetic, color feeling, font direction, photography style" },
+          { id: "23-7", cat: "Illustrator", text: "Set up your final project Illustrator master file: all artboards planned, grids and guides set" },
+          { id: "23-8", cat: "Analysis", text: "Map your brand on two personality axes — where does it sit? Is that white space real?" },
+          { id: "23-9", cat: "Homework", text: "Sketch 30 logo concepts for your final brand — explore at least 4 completely different directions" },
+        ]
+      },
+      {
+        day: 24, title: "Final Project — Logo Design Sprint", subtitle: "Concept Development + Digitization + Expert Refinement", schedule: "8:00–9:00 Review Sketches · 9:00–15:00 Digitize 3 Concepts · 15:00–17:00 Refine Winner · 17:00–18:00 Feedback",
+        tasks: [
+          { id: "24-1", cat: "Project", text: "Review 30 sketches — select top 3 for digitization. Criteria: strategy fit, originality, scalability" },
+          { id: "24-2", cat: "Illustrator", text: "Digitize all 3 concepts in Illustrator — 45 minutes per concept, full focus" },
+          { id: "24-3", cat: "Illustrator", text: "For each concept: verify geometric precision, optical balance, scalability at 20px" },
+          { id: "24-4", cat: "Branding", text: "Write a 3-sentence design rationale for each concept — connect every visual decision to brand strategy" },
+          { id: "24-5", cat: "Illustrator", text: "Present all 3 concepts on a comparison artboard: equal size, same background color, same label style" },
+          { id: "24-6", cat: "Branding", text: "Get peer feedback: show a designer friend or post to a design Discord — document 5 responses" },
+          { id: "24-7", cat: "Illustrator", text: "Choose your strongest concept and obsess over it: every anchor point, curve tension, weight ratio" },
+          { id: "24-8", cat: "Illustrator", text: "Scale test: view at 500px, 100px, 50px, 20px — does it hold at every size? Adjust if not." },
+          { id: "24-9", cat: "Homework", text: "Continue refining tonight — the difference between good and great is invisible detail" },
+        ]
+      },
+      {
+        day: 25, title: "Final Project — Full Identity System Build", subtitle: "Color + Typography + Icons + Patterns + Visual Language", schedule: "8:00–10:00 Logo Versions · 10:00–13:00 Color + Type Systems · 14:00–17:00 Icons + Patterns · 17:00–18:00 System Review",
+        tasks: [
+          { id: "25-1", cat: "Project", text: "Finalize all 5 logo versions: full color, reversed, mono black, mono white, grayscale — pixel-perfect" },
+          { id: "25-2", cat: "Project", text: "Finalize color system: primary, secondary, accent, neutral — with HEX, RGB, CMYK, Pantone (if applicable)" },
+          { id: "25-3", cat: "Project", text: "Finalize typography system: headline font, body font, all weights, sizes, and hierarchy rules documented" },
+          { id: "25-4", cat: "Project", text: "Design a custom icon set: 10 icons, consistent stroke weight, same optical size, same corner radius" },
+          { id: "25-5", cat: "Project", text: "Create 2 brand patterns: one primary (based on brand mark), one secondary (subtle texture)" },
+          { id: "25-6", cat: "Illustrator", text: "Build a Visual Language artboard: logo + colors + type + icons + patterns — organized beautifully" },
+          { id: "25-7", cat: "Analysis", text: "Compare your visual language to 3 professional brands — identify 3 specific improvements to make" },
+          { id: "25-8", cat: "Exercise", text: "Consistency test: apply your visual language to 3 different contexts — does it always feel like the same brand?" },
+          { id: "25-9", cat: "Homework", text: "Document all brand specifications — begin drafting your mini brand guidelines structure" },
+        ]
+      },
+      {
+        day: 26, title: "Final Project — Brand Applications", subtitle: "Stationery + Social + Packaging + Unexpected Touchpoints", schedule: "8:00–11:00 Stationery · 11:00–14:00 Social Templates · 14:00–17:00 Packaging · 17:00–18:00 Mockups",
+        tasks: [
+          { id: "26-1", cat: "Project", text: "Design complete stationery suite: business card (front + back), letterhead, branded envelope" },
+          { id: "26-2", cat: "Project", text: "Design 5 social media templates: Instagram post, Story, LinkedIn banner, Twitter header, Facebook cover" },
+          { id: "26-3", cat: "Project", text: "Design one packaging item: box, bag, label, or sleeve — relevant and appropriate to your brand" },
+          { id: "26-4", cat: "Project", text: "Design one unexpected touchpoint: tote bag, notebook cover, uniform, receipt, or wax seal" },
+          { id: "26-5", cat: "Illustrator", text: "Organize all applications in your master file — label every artboard with purpose and dimensions" },
+          { id: "26-6", cat: "Illustrator", text: "Apply all applications to realistic mockups — minimum 8 different mockup images, varied angles" },
+          { id: "26-7", cat: "Analysis", text: "Review all applications: do they all feel like ONE brand? Find and fix any inconsistencies" },
+          { id: "26-8", cat: "Homework", text: "Export all mockup images at 2000px wide, 72DPI — ready for portfolio upload" },
+        ]
+      },
+      {
+        day: 27, title: "Brand Guidelines Document", subtitle: "Professional Brand Book + Usage Rules + Documentation", schedule: "8:00–9:00 Study · 9:00–17:00 Brand Guidelines Build · 17:00–18:00 Export + Review",
+        tasks: [
+          { id: "27-1", cat: "Theory", text: "Study 3 real brand guidelines: NASA (standards.nasa.gov), Skype, and Spotify — download freely available PDFs" },
+          { id: "27-2", cat: "Illustrator", text: "Create Brand Guidelines in Illustrator: 12+ pages, A4 landscape, consistent grid throughout" },
+          { id: "27-3", cat: "Project", text: "Page 1: Cover — logo + brand name + tagline. Make it beautiful." },
+          { id: "27-4", cat: "Project", text: "Page 2: Brand Overview — mission statement, core values, and personality in 3 words" },
+          { id: "27-5", cat: "Project", text: "Pages 3–4: Logo usage — correct usage, minimum clear space, minimum size rules" },
+          { id: "27-6", cat: "Project", text: "Page 5: Logo Don'ts — 6 incorrect usage examples (don't stretch, don't rotate, don't recolor, etc.)" },
+          { id: "27-7", cat: "Project", text: "Pages 6–7: Color system — all colors with full code specs, primary and supporting roles explained" },
+          { id: "27-8", cat: "Project", text: "Pages 8–9: Typography — fonts, sizes, weights, and real-world hierarchy examples" },
+          { id: "27-9", cat: "Project", text: "Pages 10–11: Visual elements — patterns, icons, graphic assets with usage notes" },
+          { id: "27-10", cat: "Project", text: "Page 12: Applications showcase — your best 4 brand touchpoint mockups" },
+          { id: "27-11", cat: "Export", text: "Export as high-quality PDF — this is your most professional deliverable. Make it immaculate." },
+        ]
+      },
+      {
+        day: 28, title: "Portfolio Building + Case Study Writing", subtitle: "Process Storytelling + Behance Presentation Design", schedule: "8:00–9:00 Theory · 9:00–12:00 Case Study Writing · 13:00–17:00 Presentation Design · 17:00–18:00 Upload",
+        tasks: [
+          { id: "28-1", cat: "Theory", text: "Study: what makes a great design portfolio case study? Process + Strategy + Craft + Measurable result" },
+          { id: "28-2", cat: "Portfolio", text: "Structure your case study: Problem → Research → Strategy → Concept → Design → Final Result" },
+          { id: "28-3", cat: "Portfolio", text: "Write the case study narrative: 400–600 words, professional yet personal, no design jargon overload" },
+          { id: "28-4", cat: "Illustrator", text: "Design your Behance portfolio presentation: 1920×1080 widescreen format, 15–20 slides" },
+          { id: "28-5", cat: "Portfolio", text: "Include: brief summary, moodboard, sketches, concept development, final logo, applications, guidelines" },
+          { id: "28-6", cat: "Portfolio", text: "Write a compelling project title and 2-sentence hook — what makes someone click 'Read More'?" },
+          { id: "28-7", cat: "Analysis", text: "Study 5 top branding case studies on Behance — analyze image sequence, narrative flow, and visual rhythm" },
+          { id: "28-8", cat: "Exercise", text: "Curate your best 10 images — if someone sees only 3 seconds, what 3 images do they see?" },
+          { id: "28-9", cat: "Homework", text: "Upload your first case study to Behance — share in one design community for feedback" },
+        ]
+      },
+      {
+        day: 29, title: "Personal Branding + Professional Presence", subtitle: "Designer Identity + Online Platform + Network Building", schedule: "8:00–10:00 Personal Brand Strategy · 10:00–14:00 Logo + Design · 14:00–17:00 Platform Setup · 17:00–18:00 Community",
+        tasks: [
+          { id: "29-1", cat: "Branding", text: "Define your personal brand: what type of designer are you? What's your niche? What's your point of view?" },
+          { id: "29-2", cat: "Branding", text: "Design your personal logo or monogram — apply everything from 28 days of learning" },
+          { id: "29-3", cat: "Branding", text: "Create a personal color palette and typography system that represents YOU as a designer" },
+          { id: "29-4", cat: "Portfolio", text: "Design your portfolio cover: name, title ('Brand Designer'), logo, email, website" },
+          { id: "29-5", cat: "Business", text: "Set up professional profiles: Behance, Dribbble, LinkedIn — all with consistent personal branding" },
+          { id: "29-6", cat: "Business", text: "Write designer bio: 100-word version (LinkedIn) and 30-word version (Dribbble/Instagram profile)" },
+          { id: "29-7", cat: "Business", text: "Join 3 design communities: Brand New Discord, Designer Hangout, Typewolf newsletter" },
+          { id: "29-8", cat: "Analysis", text: "Study 5 designers whose personal brand you admire — what makes their online presence compelling?" },
+          { id: "29-9", cat: "Homework", text: "Post your first work to Instagram or LinkedIn — write a caption explaining your design thinking" },
+        ]
+      },
+      {
+        day: 30, title: "Graduation Day — You Are a Brand Designer", subtitle: "Final Review + Portfolio Launch + The Road Ahead", schedule: "8:00–10:00 Final Review · 10:00–14:00 Portfolio Launch · 14:00–17:00 Present to Yourself · 17:00–18:00 Reflection",
+        tasks: [
+          { id: "30-1", cat: "Review", text: "Open your Day 1 practice file — compare it to today's work. Let that difference sink in." },
+          { id: "30-2", cat: "Project", text: "Final quality pass: open every file in your final project — fix any remaining imperfections" },
+          { id: "30-3", cat: "Portfolio", text: "Launch complete Behance portfolio: all 4 projects (coffee brand, Week 3 system, final project, personal brand)" },
+          { id: "30-4", cat: "Project", text: "Present your final project OUT LOUD as if presenting to a real client — record yourself, time 15 minutes" },
+          { id: "30-5", cat: "Portfolio", text: "Create a professional portfolio PDF: 20 pages, best work, exported for email pitching" },
+          { id: "30-6", cat: "Business", text: "Write your first outreach email to a local business offering brand design services" },
+          { id: "30-7", cat: "Business", text: "Set a 90-day plan: 3 more projects, 1 first client, 10 specific Illustrator skills to master next" },
+          { id: "30-8", cat: "Reflection", text: "Write a final 500-word reflection: who were you on Day 1 vs who are you now? What is different?" },
+          { id: "30-9", cat: "Celebration", text: "🎉 You made it. 30 days. You are a brand designer. Share your work with the world." },
+        ]
+      },
+    ]
+  }
+];
+
+const CAT_STYLES = {
+  Setup:        { bg: "#EEF2FF", text: "#4338CA" },
+  Theory:       { bg: "#F0FDF4", text: "#166534" },
+  Illustrator:  { bg: "#FFF7ED", text: "#9A3412" },
+  Branding:     { bg: "#FDF4FF", text: "#7C3AED" },
+  Analysis:     { bg: "#FFF1F2", text: "#9F1239" },
+  Exercise:     { bg: "#ECFEFF", text: "#155E75" },
+  Export:       { bg: "#FEFCE8", text: "#92400E" },
+  Presentation: { bg: "#F0F9FF", text: "#0C4A6E" },
+  Review:       { bg: "#F8FAFC", text: "#334155" },
+  Portfolio:    { bg: "#FFF0F6", text: "#831843" },
+  Project:      { bg: "#F0FDFA", text: "#134E4A" },
+  Reflection:   { bg: "#FAFAF9", text: "#44403C" },
+  Homework:     { bg: "#FEF3C7", text: "#92400E" },
+  Shortcuts:    { bg: "#F5F3FF", text: "#5B21B6" },
+  Business:     { bg: "#EFF6FF", text: "#1E3A8A" },
+  Celebration:  { bg: "#FFF7ED", text: "#7C2D12" },
+};
+
+export default function App() {
+  const [checked, setChecked] = useState({});
+  const [activeWeek, setActiveWeek] = useState(1);
+  const [openDays, setOpenDays] = useState({ 1: true });
+  const [loaded, setLoaded] = useState(false);
+
+ useEffect(() => {
+  try {
+    const r = localStorage.getItem("bootcamp-v2");
+    if (r) setChecked(JSON.parse(r));
+  } catch {}
+
+  setLoaded(true);
+}, []);
+
+const save = useCallback((data) => {
+  try {
+    localStorage.setItem("bootcamp-v2", JSON.stringify(data));
+  } catch {}
+}, []);
+
+  const toggle = (id) => {
+    const next = { ...checked, [id]: !checked[id] };
+    setChecked(next);
+    save(next);
+  };
+
+  const toggleDay = (d) => setOpenDays(p => ({ ...p, [d]: !p[d] }));
+
+  const weekProg = (w) => {
+    const tasks = w.days.flatMap(d => d.tasks);
+    const done = tasks.filter(t => checked[t.id]).length;
+    return { done, total: tasks.length, pct: tasks.length ? Math.round(done / tasks.length * 100) : 0 };
+  };
+
+  const dayProg = (day) => {
+    const done = day.tasks.filter(t => checked[t.id]).length;
+    return { done, total: day.tasks.length, pct: Math.round(done / day.tasks.length * 100) };
+  };
+
+  const totalDone = BOOTCAMP_DATA.flatMap(w => w.days.flatMap(d => d.tasks)).filter(t => checked[t.id]).length;
+  const totalAll = BOOTCAMP_DATA.flatMap(w => w.days.flatMap(d => d.tasks)).length;
+  const totalPct = Math.round(totalDone / totalAll * 100);
+
+  const weekData = BOOTCAMP_DATA.find(w => w.week === activeWeek);
+  const wp = weekProg(weekData);
+
+  if (!loaded) return (
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100vh", background: "#FAFAF9", fontFamily: "system-ui" }}>
+      <div style={{ textAlign: "center", color: "#6B7280" }}>
+        <div style={{ width: 36, height: 36, border: "3px solid #E5E7EB", borderTopColor: "#6366F1", borderRadius: "50%", animation: "spin 0.8s linear infinite", margin: "0 auto 12px" }} />
+        <p style={{ fontSize: 14 }}>Loading your progress…</p>
+      </div>
+    </div>
+  );
+
+  return (
+    <div style={{ minHeight: "100vh", background: "#F9FAFB", fontFamily: "'Segoe UI', system-ui, sans-serif" }}>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap');
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'DM Sans', system-ui, sans-serif; }
+        h1,h2,h3,h4,h5 { font-family: 'Sora', system-ui, sans-serif; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+        @keyframes slideDown { from { opacity:0; transform:translateY(-6px); max-height:0; } to { opacity:1; transform:translateY(0); max-height:2000px; } }
+        .task-row:hover { background: #F9FAFB; }
+        .task-row:hover .task-check { border-color: #6366F1; }
+        .day-card { transition: box-shadow 0.2s; }
+        .day-card:hover { box-shadow: 0 4px 24px rgba(0,0,0,0.08); }
+        .week-tab { transition: all 0.2s; cursor: pointer; border: none; }
+        .week-tab:hover { transform: translateY(-1px); }
+        .prog-fill { transition: width 0.6s cubic-bezier(0.4,0,0.2,1); }
+        .check-box { transition: all 0.15s; cursor: pointer; border: none; background: none; }
+        .check-box:hover { transform: scale(1.1); }
+        .day-header-btn { cursor: pointer; border: none; background: none; width: 100%; text-align: left; }
+        .day-header-btn:hover .day-chevron { color: #6366F1; }
+        ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: #E5E7EB; border-radius: 3px; }
+      `}</style>
+
+      {/* HEADER */}
+      <div style={{ background: "white", borderBottom: "1px solid #E5E7EB", position: "sticky", top: 0, zIndex: 50 }}>
+        <div style={{ maxWidth: 1100, margin: "0 auto", padding: "0 24px" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 0" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              <div style={{ width: 36, height: 36, background: "linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%)", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+                </svg>
+              </div>
+              <div>
+                <h1 style={{ fontSize: 17, fontWeight: 700, color: "#111827", letterSpacing: "-0.3px" }}>Brand Designer Bootcamp</h1>
+                <p style={{ fontSize: 12, color: "#9CA3AF", fontWeight: 400 }}>30-Day Adobe Illustrator + Branding Mastery</p>
+              </div>
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+              <div style={{ textAlign: "right" }}>
+                <p style={{ fontSize: 22, fontWeight: 800, color: "#111827", letterSpacing: "-1px", lineHeight: 1 }}>{totalPct}<span style={{ fontSize: 13, fontWeight: 500, color: "#9CA3AF" }}>%</span></p>
+                <p style={{ fontSize: 11, color: "#9CA3AF" }}>{totalDone}/{totalAll} tasks</p>
+              </div>
+              <div style={{ width: 80, height: 80, position: "relative" }}>
+                <svg viewBox="0 0 80 80" style={{ transform: "rotate(-90deg)" }}>
+                  <circle cx="40" cy="40" r="30" fill="none" stroke="#F3F4F6" strokeWidth="8"/>
+                  <circle cx="40" cy="40" r="30" fill="none" stroke="url(#prog-grad)" strokeWidth="8"
+                    strokeDasharray={`${totalPct * 188.5 / 100} 188.5`} strokeLinecap="round"/>
+                  <defs>
+                    <linearGradient id="prog-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#6366F1"/>
+                      <stop offset="100%" stopColor="#8B5CF6"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <span style={{ fontSize: 11, fontWeight: 700, color: "#6366F1" }}>{totalPct}%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "32px 24px" }}>
+
+        {/* WEEK STAT CARDS */}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 14, marginBottom: 32 }}>
+          {BOOTCAMP_DATA.map(w => {
+            const p = weekProg(w);
+            const isActive = w.week === activeWeek;
+            return (
+              <button key={w.week} className="week-tab"
+                onClick={() => setActiveWeek(w.week)}
+                style={{
+                  background: isActive ? w.color : "white",
+                  border: isActive ? `2px solid ${w.color}` : "2px solid #F3F4F6",
+                  borderRadius: 16, padding: "16px 18px", textAlign: "left",
+                  boxShadow: isActive ? `0 8px 24px ${w.color}33` : "0 1px 4px rgba(0,0,0,0.05)"
+                }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10 }}>
+                  <span style={{ fontSize: 11, fontWeight: 600, color: isActive ? "rgba(255,255,255,0.8)" : "#9CA3AF", letterSpacing: "0.5px", textTransform: "uppercase" }}>Week {w.week}</span>
+                  <span style={{ fontSize: 18, fontWeight: 800, color: isActive ? "white" : w.color }}>{p.pct}%</span>
+                </div>
+                <p style={{ fontSize: 12, fontWeight: 600, color: isActive ? "white" : "#374151", lineHeight: 1.4, marginBottom: 10 }}>{w.title}</p>
+                <div style={{ height: 4, background: isActive ? "rgba(255,255,255,0.3)" : "#F3F4F6", borderRadius: 2, overflow: "hidden" }}>
+                  <div className="prog-fill" style={{ height: "100%", width: `${p.pct}%`, background: isActive ? "white" : w.color, borderRadius: 2 }}/>
+                </div>
+                <p style={{ fontSize: 11, color: isActive ? "rgba(255,255,255,0.7)" : "#9CA3AF", marginTop: 6 }}>{p.done}/{p.total} tasks</p>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* WEEK HEADER */}
+        <div style={{ background: "white", borderRadius: 20, border: "1px solid #E5E7EB", padding: "24px 28px", marginBottom: 24, boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 16 }}>
+            <div>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}>
+                <span style={{ fontSize: 12, fontWeight: 600, color: weekData.color, background: weekData.light, padding: "3px 10px", borderRadius: 20 }}>WEEK {weekData.week}</span>
+                <span style={{ fontSize: 12, color: "#9CA3AF" }}>{weekData.days.length} days · {wp.total} tasks</span>
+              </div>
+              <h2 style={{ fontSize: 22, fontWeight: 800, color: "#111827", letterSpacing: "-0.5px" }}>{weekData.title}</h2>
+            </div>
+            <div style={{ textAlign: "right" }}>
+              <p style={{ fontSize: 32, fontWeight: 800, color: weekData.color, letterSpacing: "-1px", lineHeight: 1 }}>{wp.pct}%</p>
+              <p style={{ fontSize: 13, color: "#9CA3AF" }}>{wp.done} of {wp.total} completed</p>
+            </div>
+          </div>
+          <div style={{ marginTop: 16, height: 8, background: weekData.light, borderRadius: 4, overflow: "hidden" }}>
+            <div className="prog-fill" style={{ height: "100%", width: `${wp.pct}%`, background: `linear-gradient(90deg, ${weekData.color}CC, ${weekData.color})`, borderRadius: 4 }}/>
+          </div>
+        </div>
+
+        {/* DAY CARDS */}
+        <div style={{ display: "flex", flexDirection: "column", gap: 12, animation: "fadeIn 0.3s ease" }}>
+          {weekData.days.map(day => {
+            const dp = dayProg(day);
+            const isOpen = openDays[day.day];
+            const allDone = dp.done === dp.total;
+            return (
+              <div key={day.day} className="day-card" style={{
+                background: "white", borderRadius: 18,
+                border: allDone ? `1.5px solid ${weekData.color}44` : "1.5px solid #F3F4F6",
+                boxShadow: "0 1px 6px rgba(0,0,0,0.04)",
+                overflow: "hidden"
+              }}>
+                {/* DAY HEADER */}
+                <button className="day-header-btn" onClick={() => toggleDay(day.day)} style={{ padding: "18px 22px" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+                    {/* Day number circle */}
+                    <div style={{
+                      width: 46, height: 46, borderRadius: 14, flexShrink: 0,
+                      background: allDone ? weekData.color : dp.pct > 0 ? weekData.light : "#F9FAFB",
+                      display: "flex", alignItems: "center", justifyContent: "center",
+                      border: allDone ? "none" : dp.pct > 0 ? `2px solid ${weekData.color}55` : "2px solid #E5E7EB"
+                    }}>
+                      {allDone ? (
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                          <polyline points="20 6 9 17 4 12"/>
+                        </svg>
+                      ) : (
+                        <span style={{ fontSize: 15, fontWeight: 800, color: dp.pct > 0 ? weekData.color : "#9CA3AF" }}>{day.day}</span>
+                      )}
+                    </div>
+                    {/* Title */}
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                        <h3 style={{ fontSize: 15, fontWeight: 700, color: "#111827", letterSpacing: "-0.2px" }}>{day.title}</h3>
+                        {allDone && <span style={{ fontSize: 11, fontWeight: 600, color: weekData.color, background: weekData.light, padding: "2px 8px", borderRadius: 20 }}>Complete ✓</span>}
+                      </div>
+                      <p style={{ fontSize: 12, color: "#9CA3AF", marginTop: 2 }}>{day.subtitle}</p>
+                    </div>
+                    {/* Progress + chevron */}
+                    <div style={{ display: "flex", alignItems: "center", gap: 16, flexShrink: 0 }}>
+                      <div style={{ textAlign: "right" }}>
+                        <div style={{ fontSize: 14, fontWeight: 700, color: dp.done > 0 ? weekData.color : "#D1D5DB" }}>{dp.done}/{dp.total}</div>
+                        <div style={{ width: 60, height: 4, background: "#F3F4F6", borderRadius: 2, marginTop: 4, overflow: "hidden" }}>
+                          <div className="prog-fill" style={{ height: "100%", width: `${dp.pct}%`, background: weekData.color, borderRadius: 2 }}/>
+                        </div>
+                      </div>
+                      <div className="day-chevron" style={{ color: "#D1D5DB", transition: "transform 0.2s, color 0.2s", transform: isOpen ? "rotate(180deg)" : "rotate(0deg)" }}>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <polyline points="6 9 12 15 18 9"/>
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+                  {/* Schedule bar */}
+                  {isOpen && (
+                    <div style={{ marginTop: 12, marginLeft: 60, padding: "6px 12px", background: "#F9FAFB", borderRadius: 8, display: "inline-flex", alignItems: "center", gap: 6 }}>
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                      </svg>
+                      <span style={{ fontSize: 11, color: "#6B7280", fontWeight: 500 }}>{day.schedule}</span>
+                    </div>
+                  )}
+                </button>
+
+                {/* TASK LIST */}
+                {isOpen && (
+                  <div style={{ padding: "0 22px 18px", animation: "fadeIn 0.25s ease" }}>
+                    <div style={{ height: 1, background: "#F3F4F6", marginBottom: 14 }}/>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                      {day.tasks.map((task, i) => {
+                        const done = checked[task.id];
+                        const catStyle = CAT_STYLES[task.cat] || { bg: "#F3F4F6", text: "#6B7280" };
+                        return (
+                          <div key={task.id} className="task-row" style={{
+                            display: "flex", alignItems: "flex-start", gap: 12, padding: "9px 10px",
+                            borderRadius: 10, cursor: "pointer",
+                            background: done ? "#FAFFFE" : "transparent",
+                            transition: "background 0.15s"
+                          }} onClick={() => toggle(task.id)}>
+                            {/* Checkbox */}
+                            <div className="check-box" style={{
+                              width: 20, height: 20, borderRadius: 6, flexShrink: 0, marginTop: 1,
+                              border: done ? "none" : "2px solid #D1D5DB",
+                              background: done ? weekData.color : "transparent",
+                              display: "flex", alignItems: "center", justifyContent: "center"
+                            }}>
+                              {done && <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>}
+                            </div>
+                            {/* Category badge */}
+                            <span style={{
+                              fontSize: 10, fontWeight: 600, letterSpacing: "0.3px",
+                              padding: "2px 7px", borderRadius: 6, flexShrink: 0, marginTop: 2,
+                              background: catStyle.bg, color: catStyle.text, whiteSpace: "nowrap"
+                            }}>{task.cat}</span>
+                            {/* Task text */}
+                            <span style={{
+                              fontSize: 13, color: done ? "#9CA3AF" : "#374151",
+                              lineHeight: 1.55, textDecoration: done ? "line-through" : "none",
+                              flex: 1, userSelect: "none"
+                            }}>{task.text}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    {/* Day footer */}
+                    <div style={{ marginTop: 14, padding: "10px 12px", background: dp.pct === 100 ? weekData.light : "#F9FAFB", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                      <span style={{ fontSize: 12, color: dp.pct === 100 ? weekData.color : "#9CA3AF", fontWeight: 500 }}>
+                        {dp.pct === 100 ? "🎯 Day complete! Great work." : dp.pct > 0 ? `${dp.total - dp.done} tasks remaining` : "Start this day's tasks"}
+                      </span>
+                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        <span style={{ fontSize: 12, fontWeight: 600, color: dp.pct > 0 ? weekData.color : "#D1D5DB" }}>{dp.pct}%</span>
+                        <div style={{ width: 80, height: 5, background: "#E5E7EB", borderRadius: 3, overflow: "hidden" }}>
+                          <div className="prog-fill" style={{ height: "100%", width: `${dp.pct}%`, background: weekData.color, borderRadius: 3 }}/>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        {/* FOOTER */}
+        <div style={{ marginTop: 40, padding: "24px 28px", background: "white", borderRadius: 20, border: "1px solid #F3F4F6", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 16, boxShadow: "0 1px 4px rgba(0,0,0,0.04)" }}>
+          <div>
+            <h3 style={{ fontSize: 16, fontWeight: 700, color: "#111827" }}>Overall Bootcamp Progress</h3>
+            <p style={{ fontSize: 13, color: "#9CA3AF", marginTop: 2 }}>{totalDone} of {totalAll} tasks completed across all 30 days</p>
+          </div>
+          <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+            {BOOTCAMP_DATA.map(w => {
+              const p = weekProg(w);
+              return (
+                <div key={w.week} style={{ textAlign: "center" }}>
+                  <div style={{ width: 48, height: 48, position: "relative", margin: "0 auto 4px" }}>
+                    <svg viewBox="0 0 48 48" style={{ transform: "rotate(-90deg)" }}>
+                      <circle cx="24" cy="24" r="18" fill="none" stroke="#F3F4F6" strokeWidth="5"/>
+                      <circle cx="24" cy="24" r="18" fill="none" stroke={w.color} strokeWidth="5"
+                        strokeDasharray={`${p.pct * 113.1 / 100} 113.1`} strokeLinecap="round"/>
+                    </svg>
+                    <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                      <span style={{ fontSize: 10, fontWeight: 700, color: w.color }}>{p.pct}%</span>
+                    </div>
+                  </div>
+                  <span style={{ fontSize: 10, color: "#9CA3AF", fontWeight: 500 }}>Wk {w.week}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+      </div>
+    </div>
+  );
+}
